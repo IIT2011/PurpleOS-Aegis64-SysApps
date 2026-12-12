@@ -1,0 +1,21 @@
+# Source-side application manifest for purple.settings. See
+# applications/purple-files/app.toml for the field contract.
+
+id = "purple.settings"
+name = "Purple Settings"
+version = "1.0.0"
+author = "Purple OS"
+description = "System settings with Live Aero blur and real-time telemetry"
+
+capabilities = "0x06"
+priority = 2
+width = 800
+height = 500
+stack = 262144
+
+[zyrix]
+min_abi = 1
+min_kernel = 0
+caps_above_bundle = "0x0"
+license = "APPL-3.0"
+dependencies = []

@@ -1,0 +1,23 @@
+# Source-side application manifest for purple.terminal's bundle id
+# "terminal". Values verified against the shipped bundle in the kernel
+# repository (Apps Sources/Terminal/build/terminal.apapplication:
+# caps 0x06, priority 2, 780x500, version label 0.9.16).
+
+id = "terminal"
+name = "Purple Terminal"
+version = "0.9.16"
+author = "Purple OS"
+description = "Native terminal using the AegisShell GUI command interface and the signed command database"
+
+capabilities = "0x06"
+priority = 2
+width = 780
+height = 500
+stack = 262144
+
+[zyrix]
+min_abi = 1
+min_kernel = 0
+caps_above_bundle = "0x0"
+license = "APPL-3.0"
+dependencies = []

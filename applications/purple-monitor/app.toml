@@ -1,0 +1,24 @@
+# Source-side application manifest for purple.monitor. See
+# applications/purple-files/app.toml for the field contract.
+
+id = "purple.monitor"
+name = "System Monitor"
+version = "1.0.0"
+author = "Purple OS"
+description = "Real-time system monitor and task manager"
+
+# GUI only in the bundle manifest (0x02). The monitor-only kernel syscalls
+# (0x1119/0x111a) are gated in-kernel on this exact app id, not on a
+# capability bit.
+capabilities = "0x02"
+priority = 2
+width = 880
+height = 560
+stack = 262144
+
+[zyrix]
+min_abi = 1
+min_kernel = 0
+caps_above_bundle = "0x0"
+license = "APPL-3.0"
+dependencies = []

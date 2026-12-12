@@ -1,0 +1,29 @@
+# Source-side application manifest for purple.files.
+# This file is NOT part of the .apapplication bundle; the bundle carries the
+# fixed 336-byte APAPP200 manifest. Fields here feed packers/tooling.
+# Publisher attribution in the bundle is an author display label only;
+# identity is proven by the Ed25519 signing key + trust policy, never by
+# this text.
+
+id = "purple.files"
+name = "Purple Files"
+version = "1.0.0"
+author = "Purple OS"
+description = "Native file explorer with Live Aero glass"
+
+# Requested capabilities (bundle bitmask). 0x06 = GUI | bit 0x04
+# (named SHELL in sdk/gui/purple_gui.h, STORAGE in the bundle spec).
+# A request is not a grant: the Creator-signed trust policy ceiling and
+# AegisDetect decide at install/launch.
+capabilities = "0x06"
+priority = 2
+width = 800
+height = 520
+stack = 262144
+
+[zyrix]
+min_abi = 1
+min_kernel = 0
+caps_above_bundle = "0x0"
+license = "APPL-3.0"
+dependencies = []

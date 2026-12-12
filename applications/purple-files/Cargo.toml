@@ -1,0 +1,16 @@
+[package]
+name = "purple-files"
+version = "1.0.0"
+edition = "2021"
+authors = ["Purple OS"]
+description = "Purple Files — Native freestanding file explorer for Purple OS"
+publish = false
+
+[[bin]]
+name = "purple-files"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+ttf-parser.workspace = true

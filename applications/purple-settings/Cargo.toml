@@ -1,0 +1,16 @@
+[package]
+name = "purple-settings"
+version = "1.0.0"
+edition = "2021"
+authors = ["Purple OS"]
+description = "Purple Settings — Native system settings with Live Aero glass and live telemetry"
+publish = false
+
+[[bin]]
+name = "purple-settings"
+path = "src/main.rs"
+test = false
+bench = false
+
+[dependencies]
+ttf-parser.workspace = true
