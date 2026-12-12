@@ -1,0 +1,71 @@
+# Machine-readable application catalog (discovery data).
+#
+# The catalog is NOT a trust substitute: authenticity always comes from
+# APAPP200 signature verification against the Creator-signed trust policy
+# in-kernel (AegisDetect). Entries describe source-level identity and the
+# last *intended* stable state; `status = "unreleased"` means no
+# owner-signed stable bundle has been produced for this entry yet, so
+# `package-sha256`/`key-id` are omitted rather than fabricated.
+# Exactly one channel exists: "stable" (development builds are not a
+# channel). Generate refreshed entries with:
+#   cargo run -p ap-pack -- catalog <bundle> --status unreleased|stable
+
+[[application]]
+id = "purple.files"
+name = "Purple Files"
+version-label = "1.0.0"
+author-label = "Purple OS"
+description = "Native file explorer with Live Aero glass"
+channel = "stable"
+status = "unreleased"
+capabilities = "0x06"
+initial-size = "800x520"
+release-notes = ""
+
+[[application]]
+id = "purple.settings"
+name = "Purple Settings"
+version-label = "1.0.0"
+author-label = "Purple OS"
+description = "System settings with Live Aero blur and real-time telemetry"
+channel = "stable"
+status = "unreleased"
+capabilities = "0x06"
+initial-size = "800x500"
+release-notes = ""
+
+[[application]]
+id = "purple.monitor"
+name = "System Monitor"
+version-label = "1.0.0"
+author-label = "Purple OS"
+description = "Real-time system monitor and task manager"
+channel = "stable"
+status = "unreleased"
+capabilities = "0x02"
+initial-size = "880x560"
+release-notes = ""
+
+[[application]]
+id = "terminal"
+name = "Purple Terminal"
+version-label = "0.9.16"
+author-label = "Purple OS"
+description = "Native terminal using the AegisShell GUI command interface and the signed command database"
+channel = "stable"
+status = "unreleased"
+capabilities = "0x06"
+initial-size = "780x500"
+release-notes = ""
+
+[[application]]
+id = "hello.purple"
+name = "Hello Purple"
+version-label = "0.1.0"
+author-label = "Purple OS"
+description = "Minimal official Purple OS GUI starter application"
+channel = "stable"
+status = "unreleased"
+capabilities = "0x02"
+initial-size = "640x400"
+release-notes = ""
