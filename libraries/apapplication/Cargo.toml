@@ -1,0 +1,16 @@
+[package]
+name = "apapplication"
+version = "0.1.0"
+edition.workspace = true
+description = "Parser, validator, and signature verifier for the Purple OS .apapplication (APAPP200) bundle format"
+publish = false
+
+[dependencies]
+ed25519-dalek.workspace = true
+sha2.workspace = true
+
+[features]
+default = []
+# Enables signing-key based message construction helpers for host tooling.
+# Verification and parsing are always available.
+signing = []
