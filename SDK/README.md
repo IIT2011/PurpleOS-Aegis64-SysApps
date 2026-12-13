@@ -30,7 +30,10 @@ publisher is in the Creator-signed trust policy and the image is rebuilt
 — see `application-format/specification/README.md`.
 
 Not in this subset (upstream, do not duplicate): `sdk/purple_crt`
-(musl-class libc for Linux-ABI guests), Gecko SDK (`sdk/gecko*`).
+(musl-class libc for Linux-ABI guests). The Gecko port tree
+(`sdk/gecko*` upstream) now lives with the application at
+`applications/firefox/sdk/` — an in-progress, frozen port, not part
+of this SDK subset.
 Shared Rust UI/theme/storage/IPC crates beyond `purple-application-api`
 do not exist yet; upstream apps still carry per-app `font/gfx/ui`
 modules. Extracting shared crates is future work gated on per-app builds.
