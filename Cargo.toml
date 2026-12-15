@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = [
+    "applications/purple-terminal",
+    "applications/purple-files",
+    "applications/purple-settings",
+    "applications/purple-monitor",
+    "libraries/apapplication",
+    "libraries/purple-application-api",
+]
+
+[workspace.package]
+edition = "2021"
+
+[workspace.dependencies]
+ttf-parser = { version = "0.25.1", default-features = false, features = ["no-std-float"] }
+ed25519-dalek = { version = "2.2.0", default-features = false }
+sha2 = { version = "0.10", default-features = false }
+
+[profile.release]
+panic = "abort"
+opt-level = 3

@@ -1,0 +1,126 @@
+name: Build ZYRIX bundles
+
+# Publishes .apapplication release assets that PurpleOS ZYRIX can
+# discover and install in-OS (`zyrix source install <app>`).
+# Trigger by pushing a version tag (v*) or manually.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-bundles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out SysApps (this repo)
+        uses: actions/checkout@v4
+        with:
+          path: sysapps
+
+      - name: Check out PurpleOS-Aegis64 (packer, linker script, publisher keys)
+        uses: actions/checkout@v4
+        with:
+          repository: IIT2011/PurpleOS-Aegis64
+          path: os
+
+      - name: Install Rust target
+        run: |
+          rustup target add x86_64-unknown-none
+
+      - name: Scaffold workspace manifest if missing
+        working-directory: sysapps
+        run: |
+          if [ ! -f Cargo.toml ]; then
+            cat > Cargo.toml <<'EOF'
+          [workspace]
+          resolver = "2"
+          members = [
+              "applications/purple-terminal",
+              "applications/purple-files",
+              "applications/purple-settings",
+              "applications/purple-monitor",
+              "libraries/apapplication",
+              "libraries/purple-application-api",
+          ]
+
+          [workspace.package]
+          edition = "2021"
+
+          [workspace.dependencies]
+          ttf-parser = { version = "0.25.1", default-features = false, features = ["no-std-float"] }
+          ed25519-dalek = { version = "2.2.0", default-features = false }
+          sha2 = { version = "0.10", default-features = false }
+
+          [profile.release]
+          panic = "abort"
+          opt-level = 3
+          EOF
+          fi
+
+      - name: Build and pack all apps with ZMET metadata
+        working-directory: sysapps
+        env:
+          LDSCRIPT: ${{ github.workspace }}/os/sdk/gui/purple_gui.ld
+        run: |
+          export RUSTFLAGS="-C relocation-model=static -C code-model=large -C target-feature=-avx,-avx2 -C link-arg=-T$LDSCRIPT -C link-arg=-nostdlib -C link-arg=-static -C link-arg=-z -C link-arg=max-page-size=4096"
+          mkdir -p dist
+          python3 - <<'PY'
+          import os, subprocess, sys, tomllib
+          from pathlib import Path
+          OS = Path(os.environ["GITHUB_WORKSPACE"]) / "os"
+          APPS = {
+              "purple-terminal": ("terminal", "terminal_publisher.pem"),
+              "purple-files": ("purple.files", "purple_files_publisher.pem"),
+              "purple-settings": ("purple.settings", "purple_settings_publisher.pem"),
+              "purple-monitor": ("purple.monitor", "purple_monitor_publisher.pem"),
+          }
+          for dirname, (pkg_id, key_name) in APPS.items():
+              app_dir = Path("applications") / dirname
+              toml = tomllib.loads((app_dir / "app.toml").read_text())
+              subprocess.run(["cargo", "build", "-p", dirname, "--release",
+                              "--target", "x86_64-unknown-none"], check=True)
+              elf = Path("target/x86_64-unknown-none/release") / pkg_id.split(".")[-1]
+              if dirname == "purple-terminal":
+                  elf = Path("target/x86_64-unknown-none/release/terminal")
+              key = OS / "keys" / key_name
+              zmet = Path("dist") / f"{pkg_id}.zmet"
+              subprocess.run(["python3", str(OS / "scripts/zyrix_zmet.py"),
+                              "--app-toml", str(app_dir / "app.toml"),
+                              "--elf", str(elf), "--publisher-key", str(key),
+                              "--out", str(zmet),
+                              "--stack", str(int(toml.get("stack", 262144)))], check=True)
+              caps = int(str(toml.get("capabilities", "0x02")), 16)
+              pack_args = ["python3", str(OS / "scripts/package_gui_app.py"), "pack",
+                           str(elf), str(Path("dist") / f"{pkg_id}.apapplication"),
+                           "--id", pkg_id, "--name", toml["name"],
+                           "--version", str(toml["version"]),
+                           "--author", toml.get("author", "Purple OS"),
+                           "--description", toml.get("description", pkg_id),
+                           "--priority", str(int(toml.get("priority", 2))),
+                           "--width", str(int(toml.get("width", 800))),
+                           "--height", str(int(toml.get("height", 500))),
+                           "--stack", str(int(toml.get("stack", 262144))),
+                           "--resources", str(OS / "assets/fonts/Inter/Inter-Regular.ttf"),
+                           "--key", str(key), "--metadata", str(zmet)]
+              if caps & 0x01:
+                  pack_args.append("--console")
+              if caps & 0x04:
+                  pack_args.append("--shell")
+              subprocess.run(pack_args, check=True)
+          PY
+          ls -la dist/
+
+      - name: Upload bundles as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: apapplication-bundles
+          path: dist/*.apapplication
+
+      - name: Publish GitHub release assets (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apapplication
