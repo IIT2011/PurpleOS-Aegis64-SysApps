@@ -1,4 +1,4 @@
-# PurpleOS-Aegis64-Utilities
+# PurpleOS-Aegis64-SysApps
 
 - applications/purple-files - applications/purple-terminal - applications/purple-settings - applications/purple-monitor libraries SDK application-format manifests
 
