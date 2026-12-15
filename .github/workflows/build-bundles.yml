@@ -139,10 +139,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: apapplication-bundles
-          path: dist/*.apapplication
+          path: sysapps/dist/*.apapplication
 
       - name: Publish GitHub release assets (tags only)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.apapplication
+          files: sysapps/dist/*.apapplication
+          fail_on_unmatched_files: true
