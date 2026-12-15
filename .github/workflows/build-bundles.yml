@@ -20,11 +20,34 @@ jobs:
         with:
           path: sysapps
 
-      - name: Check out PurpleOS-Aegis64 (packer, linker script, publisher keys)
+      - name: Check out PurpleOS-Aegis_64 (packer, linker script, ZMET generator)
         uses: actions/checkout@v4
         with:
-          repository: IIT2011/PurpleOS-Aegis64
+          repository: IIT2011/PurpleOS-Aegis_64
           path: os
+
+      # Publisher signing keys are gitignored in the OS repo (never
+      # committed); CI receives them as encrypted repo secrets.
+      - name: Restore publisher signing keys from secrets
+        env:
+          TERMINAL_PUBLISHER_KEY: ${{ secrets.TERMINAL_PUBLISHER_KEY }}
+          PURPLE_FILES_PUBLISHER_KEY: ${{ secrets.PURPLE_FILES_PUBLISHER_KEY }}
+          PURPLE_SETTINGS_PUBLISHER_KEY: ${{ secrets.PURPLE_SETTINGS_PUBLISHER_KEY }}
+          PURPLE_MONITOR_PUBLISHER_KEY: ${{ secrets.PURPLE_MONITOR_PUBLISHER_KEY }}
+        run: |
+          set -e
+          for v in TERMINAL_PUBLISHER_KEY PURPLE_FILES_PUBLISHER_KEY PURPLE_SETTINGS_PUBLISHER_KEY PURPLE_MONITOR_PUBLISHER_KEY; do
+            if [ -z "$(eval echo \$$v)" ]; then
+              echo "::error::Missing Actions secret $v in this repository (Settings > Secrets > Actions)"
+              exit 1
+            fi
+          done
+          mkdir -p os/keys
+          printf '%s\n' "$TERMINAL_PUBLISHER_KEY" > os/keys/terminal_publisher.pem
+          printf '%s\n' "$PURPLE_FILES_PUBLISHER_KEY" > os/keys/purple_files_publisher.pem
+          printf '%s\n' "$PURPLE_SETTINGS_PUBLISHER_KEY" > os/keys/purple_settings_publisher.pem
+          printf '%s\n' "$PURPLE_MONITOR_PUBLISHER_KEY" > os/keys/purple_monitor_publisher.pem
+          chmod 600 os/keys/*.pem
 
       - name: Install Rust target
         run: |
@@ -71,20 +94,19 @@ jobs:
           import os, subprocess, sys, tomllib
           from pathlib import Path
           OS = Path(os.environ["GITHUB_WORKSPACE"]) / "os"
+          # dirname -> (package id, [[bin]] name, publisher key file)
           APPS = {
-              "purple-terminal": ("terminal", "terminal_publisher.pem"),
-              "purple-files": ("purple.files", "purple_files_publisher.pem"),
-              "purple-settings": ("purple.settings", "purple_settings_publisher.pem"),
-              "purple-monitor": ("purple.monitor", "purple_monitor_publisher.pem"),
+              "purple-terminal": ("terminal", "terminal", "terminal_publisher.pem"),
+              "purple-files": ("purple.files", "purple-files", "purple_files_publisher.pem"),
+              "purple-settings": ("purple.settings", "purple-settings", "purple_settings_publisher.pem"),
+              "purple-monitor": ("purple.monitor", "purple-monitor", "purple_monitor_publisher.pem"),
           }
-          for dirname, (pkg_id, key_name) in APPS.items():
+          for dirname, (pkg_id, bin_name, key_name) in APPS.items():
               app_dir = Path("applications") / dirname
               toml = tomllib.loads((app_dir / "app.toml").read_text())
               subprocess.run(["cargo", "build", "-p", dirname, "--release",
                               "--target", "x86_64-unknown-none"], check=True)
-              elf = Path("target/x86_64-unknown-none/release") / pkg_id.split(".")[-1]
-              if dirname == "purple-terminal":
-                  elf = Path("target/x86_64-unknown-none/release/terminal")
+              elf = Path("target/x86_64-unknown-none/release") / bin_name
               key = OS / "keys" / key_name
               zmet = Path("dist") / f"{pkg_id}.zmet"
               subprocess.run(["python3", str(OS / "scripts/zyrix_zmet.py"),
