@@ -1,0 +1,7 @@
+[package]
+name = "purple-ui-kit"
+version = "0.5.0"
+edition = "2021"
+
+[dependencies]
+purple-application-api = { path = "../../../PurpleOS-Aegis_64/sdk/aegis-sdk/libraries/purple-application-api" }

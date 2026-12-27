@@ -1,16 +1,8 @@
 [package]
 name = "purple-terminal"
-version = "0.9.16"
+version = "0.5.0"
 edition = "2021"
-authors = ["Purple OS"]
-description = "Purple Terminal — Native terminal application using the Purple GUI ABI and the signed command database"
-publish = false
-
-[[bin]]
-name = "terminal"
-path = "src/purple.rs"
-test = false
-bench = false
 
 [dependencies]
-ttf-parser.workspace = true
+purple-application-api = { path = "../../../PurpleOS-Aegis_64/sdk/aegis-sdk/libraries/purple-application-api" }
+purple-ui-kit = { path = "../../libraries/purple-ui-kit" }

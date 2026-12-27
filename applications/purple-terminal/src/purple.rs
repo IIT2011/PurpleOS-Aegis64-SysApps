@@ -650,6 +650,7 @@ fn pane(
     if let Some(line) = input {
         let y = TRANSCRIPT_TOP + visible * ROW_HEIGHT;
         let mut label = prompt.text();
+        let is_password = label == b"[sudo] password: ";
         if frame.font.measure(label).div_ceil(SUBPIXELS) + 25 >= edge.saturating_sub(left) {
             label = b"$ ";
         }
@@ -659,13 +660,20 @@ fn pane(
         if room == 0 {
             return;
         }
+        let mut masked = [b'*'; INPUT];
+        let display_bytes: &[u8] = if is_password {
+            &masked[..line.len]
+        } else {
+            line.text()
+        };
         let mut start = 0;
-        let mut cursor = frame.font.measure(&line.bytes[..line.cursor]);
+        let mut cursor = frame.font.measure(&display_bytes[..line.cursor]);
         while cursor > room && start < line.cursor {
-            cursor -= frame.font.glyph(line.bytes[start]).advance;
+            cursor -= frame.font.glyph(display_bytes[start]).advance;
             start += 1;
         }
-        frame.text(input_x, y, &line.text()[start..], palette.text, edge);
+        frame.text(input_x, y, &display_bytes[start..], palette.text, edge);
+        let _ = &mut masked;
         if focused {
             frame.rect(
                 input_x + cursor / SUBPIXELS,
@@ -708,22 +716,25 @@ fn run_command(tab: usize, width: usize, height: usize, terminal: &Terminal, tab
         input.record();
         return;
     }
+    let is_password = prompt.text() == b"[sudo] password: ";
     transcript.append(prompt.text(),wrap,font);
-    transcript.append(input.line.text(),wrap,font);
-    transcript.append(b"\n",wrap,font);
-    if input.line.text().trim_ascii().starts_with(b"sudo ") {
-        input.sudo_command = Some(input.line);
-        input.record();
-        transcript.append(b"Aegis test password (Ctrl+C to cancel): ",wrap,font);
-        return;
+    if !is_password {
+        transcript.append(input.line.text(),wrap,font);
     }
+    transcript.append(b"\n",wrap,font);
     let size=syscall(SHELL_COMMAND,input.line.bytes.as_ptr() as u64,input.line.len as u64,output.as_mut_ptr() as u64);
     if (0..=output.len() as i64).contains(&size) {
         transcript.append(&output[..size as usize],wrap,font);
         if size==output.len() as i64 {transcript.append(b"\n[output truncated]\n",wrap,font);}
     } else {transcript.append(b"Command rejected by Purple OS.\n",wrap,font);}
     prompt.refresh();
-    input.record();
+    if is_password {
+        input.line.bytes.fill(0);
+        input.line.len = 0;
+        input.line.cursor = 0;
+    } else {
+        input.record();
+    }
     let _=height;
 }
 
